@@ -1,0 +1,376 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}My Pantry{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Pantry-specific styles */
+    .pantry-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .stats-card {
+        border-radius: 12px;
+        padding: 25px;
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background: white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+    
+    .stats-card h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    
+    .stats-card p {
+        margin: 0;
+        font-size: 0.95rem;
+        color: #6c757d;
+        font-weight: 500;
+    }
+    
+    .filter-section {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .table-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .action-btn-group {
+        display: flex;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+    
+    .action-btn-group .btn {
+        white-space: nowrap;
+        font-size: 0.875rem;
+        padding: 6px 12px;
+    }
+    
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+    
+    /* Responsive table */
+    @media (max-width: 992px) {
+        .action-btn-group {
+            flex-direction: column;
+        }
+        
+        .action-btn-group .btn {
+            width: 100%;
+        }
+        
+        .stats-card {
+            margin-bottom: 15px;
+        }
+    }
+    
+    /* Fix modal positioning */
+    .modal {
+        z-index: 10000 !important;
+    }
+    
+    .modal-backdrop {
+        z-index: 9999 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pantry-container">
+    <!-- Header Section -->
+    <div class="row align-items-center mb-4">
+        <div class="col-lg-6 mb-3 mb-lg-0">
+            <h1 class="mb-2">
+                <i class="fas fa-box text-warning"></i> My Pantry
+            </h1>
+            <p class="text-muted mb-0">Manage your ingredients and track expiration dates</p>
+        </div>
+        <div class="col-lg-6">
+            <div class="d-flex gap-2 justify-content-lg-end flex-column flex-sm-row">
+                <a href="{% url 'pantry_item_add' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Item
+                </a>
+                <a href="{% url 'recipes_from_pantry' %}" class="btn btn-success">
+                    <i class="fas fa-utensils"></i> What Can I Cook?
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stats-card" style="border-left: 4px solid #0d6efd;">
+                <h2 class="text-primary">{{ total_items }}</h2>
+                <p>Total Items</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stats-card" style="border-left: 4px solid #ffc107;">
+                <h2 class="text-warning">{{ expiring_soon_count }}</h2>
+                <p>Expiring Soon</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stats-card" style="border-left: 4px solid #dc3545;">
+                <h2 class="text-danger">{{ expired_count }}</h2>
+                <p>Expired</p>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stats-card" style="border-left: 4px solid #0dcaf0;">
+                <h2 class="text-info">{{ low_stock_count }}</h2>
+                <p>Low Stock</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Filters -->
+    <div class="filter-section mb-4">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'dashboard' %}" 
+               class="btn btn-sm {% if not status %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                <i class="fas fa-list"></i> All Items
+            </a>
+            <a href="?status=expiring" 
+               class="btn btn-sm {% if status == 'expiring' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+                <i class="fas fa-clock"></i> Expiring Soon
+            </a>
+            <a href="?status=expired" 
+               class="btn btn-sm {% if status == 'expired' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                <i class="fas fa-times-circle"></i> Expired
+            </a>
+            <a href="?status=low_stock" 
+               class="btn btn-sm {% if status == 'low_stock' %}btn-info{% else %}btn-outline-info{% endif %}">
+                <i class="fas fa-arrow-down"></i> Low Stock
+            </a>
+        </div>
+    </div>
+
+    <!-- Search and Filter Form -->
+    <div class="filter-section">
+        <form method="get" action="{% url 'dashboard' %}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-search"></i> Search
+                    </label>
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Search ingredients..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-tag"></i> Category
+                    </label>
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
+                                {{ cat.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-map-marker-alt"></i> Location
+                    </label>
+                    <select name="location" class="form-select">
+                        <option value="">All Locations</option>
+                        {% for value, label in locations %}
+                            <option value="{{ value }}" {% if selected_location == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Pantry Items Table -->
+    <div class="table-card">
+        <h5 class="mb-4">
+            <i class="fas fa-table"></i> Pantry Items
+        </h5>
+        
+        {% if pantry_items %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="min-width: 150px;">Ingredient</th>
+                            <th style="min-width: 100px;">Quantity</th>
+                            <th style="min-width: 120px;">Location</th>
+                            <th style="min-width: 120px;">Purchase Date</th>
+                            <th style="min-width: 150px;">Expiration</th>
+                            <th style="min-width: 120px;">Status</th>
+                            <th style="min-width: 250px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in pantry_items %}
+                        <tr>
+                            <td>
+                                <strong class="d-block">{{ item.ingredient.name }}</strong>
+                                {% if item.ingredient.category %}
+                                    <small class="text-muted">{{ item.ingredient.category.name }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ item.quantity }} {{ item.unit }}</strong>
+                                {% if item.is_low_stock %}
+                                    <br><span class="badge bg-info mt-1">Low Stock</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <i class="fas fa-map-marker-alt text-danger"></i> 
+                                {{ item.get_location_display }}
+                            </td>
+                            <td>{{ item.purchase_date|date:"M d, Y" }}</td>
+                            <td>
+                                {% if item.expiration_date %}
+                                    <strong class="d-block">{{ item.expiration_date|date:"M d, Y" }}</strong>
+                                    {% if item.is_expired and item.days_since_expiry %}
+                                        <small class="text-danger">
+                                            <i class="fas fa-exclamation-circle"></i>
+                                            Expired {{ item.days_since_expiry }} day{{ item.days_since_expiry|pluralize }} ago
+                                        </small>
+                                    {% elif item.days_until_expiry is not None %}
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock"></i>
+                                            {{ item.days_until_expiry }} day{{ item.days_until_expiry|pluralize }} left
+                                        </small>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">No expiration</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.is_expired %}
+                                    <span class="status-badge bg-danger text-white">
+                                        <i class="fas fa-times-circle"></i> Expired
+                                    </span>
+                                {% elif item.is_expiring_soon %}
+                                    <span class="status-badge bg-warning text-dark">
+                                        <i class="fas fa-exclamation-triangle"></i> Expiring Soon
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge bg-success text-white">
+                                        <i class="fas fa-check-circle"></i> Fresh
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-btn-group">
+                                    <button type="button" 
+                                            class="btn btn-sm btn-outline-primary" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#useModal{{ item.id }}">
+                                        <i class="fas fa-minus-circle"></i> Use
+                                    </button>
+                                    
+                                    <a href="{% url 'pantry_item_edit' item.pk %}" 
+                                       class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    
+                                    <a href="{% url 'pantry_item_delete' item.pk %}" 
+                                       class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <!-- Use Item Modal -->
+                        <div class="modal fade" id="useModal{{ item.id }}" tabindex="-1" aria-labelledby="useModalLabel{{ item.id }}" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="useModalLabel{{ item.id }}">
+                                            <i class="fas fa-minus-circle"></i> Use {{ item.ingredient.name }}
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <form method="post" action="{% url 'pantry_item_use' item.pk %}">
+                                        {% csrf_token %}
+                                        <div class="modal-body">
+                                            <div class="alert alert-info">
+                                                <i class="fas fa-info-circle"></i>
+                                                Available: <strong>{{ item.quantity }} {{ item.unit }}</strong>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="quantity{{ item.id }}" class="form-label fw-semibold">
+                                                    How much to use?
+                                                </label>
+                                                <input type="number" 
+                                                       name="quantity" 
+                                                       id="quantity{{ item.id }}"
+                                                       class="form-control" 
+                                                       step="0.01" 
+                                                       max="{{ item.quantity }}"
+                                                       placeholder="Enter amount"
+                                                       required>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                <i class="fas fa-times"></i> Cancel
+                                            </button>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-check"></i> Use Item
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-box-open fa-4x text-muted mb-4"></i>
+                <h4 class="mb-3">Your pantry is empty</h4>
+                <p class="text-muted mb-4">Start adding ingredients to track your inventory</p>
+                <a href="{% url 'pantry_item_add' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus"></i> Add First Item
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

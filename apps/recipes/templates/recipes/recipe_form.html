@@ -1,0 +1,399 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} - Smart Recipe Planner{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .form-card {
+        background: white;
+        padding: 45px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 25px;
+        border-bottom: 3px solid #ff9800;
+    }
+
+    .form-header i {
+        font-size: 3.5rem;
+        color: #ff9800;
+        margin-bottom: 15px;
+    }
+
+    .form-header h2 {
+        font-size: 2.2rem;
+        color: #212529;
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+
+    .form-header p {
+        color: #6c757d;
+        font-size: 1.05rem;
+    }
+
+    .form-section {
+        margin-bottom: 35px;
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-title i {
+        color: #ff9800;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 8px;
+        font-size: 1rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 14px 18px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: inherit;
+        background: #fafafa;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #ff9800;
+        box-shadow: 0 0 0 4px rgba(255, 152, 0, 0.1);
+        background: white;
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 120px;
+        line-height: 1.6;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .helptext {
+        display: block;
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-top: 6px;
+        font-style: italic;
+    }
+
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 8px 0 0;
+        color: #dc3545;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .errorlist li::before {
+        content: '⚠️ ';
+        margin-right: 5px;
+    }
+
+    .current-image-box {
+        margin: 20px 0;
+        text-align: center;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        border: 2px dashed #dee2e6;
+    }
+
+    .current-image-box img {
+        max-width: 100%;
+        max-height: 350px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        margin-bottom: 12px;
+    }
+
+    .current-image-box p {
+        color: #6c757d;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .file-input-wrapper input[type=file] {
+        cursor: pointer;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 2px solid #f0f0f0;
+    }
+
+    .form-actions button,
+    .form-actions a {
+        flex: 1;
+        padding: 16px 30px;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 1.05rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4);
+    }
+
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-cancel:hover {
+        background: #5a6268;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    @media (max-width: 768px) {
+        .form-card {
+            padding: 30px 20px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions button,
+        .form-actions a {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <i class="fas fa-utensils"></i>
+            <h2>{{ title }}</h2>
+            <p>Share your delicious recipe with the community</p>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    {{ form.non_field_errors }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endif %}
+            
+            <!-- Basic Information Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-info-circle"></i>
+                    Basic Information
+                </h3>
+                
+                <div class="form-group">
+                    <label for="{{ form.title.id_for_label }}">
+                        Recipe Title <span class="text-danger">*</span>
+                    </label>
+                    {{ form.title }}
+                    {% if form.title.help_text %}
+                        <span class="helptext">{{ form.title.help_text }}</span>
+                    {% endif %}
+                    {{ form.title.errors }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.description.id_for_label }}">Description</label>
+                    {{ form.description }}
+                    {% if form.description.help_text %}
+                        <span class="helptext">{{ form.description.help_text }}</span>
+                    {% endif %}
+                    {{ form.description.errors }}
+                </div>
+            </div>
+            
+            <!-- Categories Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-tags"></i>
+                    Categories & Preferences
+                </h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.meal_type.id_for_label }}">
+                            Meal Type <span class="text-danger">*</span>
+                        </label>
+                        {{ form.meal_type }}
+                        {{ form.meal_type.errors }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.dietary_preferences.id_for_label }}">Dietary Preference</label>
+                        {{ form.dietary_preferences }}
+                        {{ form.dietary_preferences.errors }}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.cooking_time.id_for_label }}">Cooking Time (minutes)</label>
+                        {{ form.cooking_time }}
+                        {% if form.cooking_time.help_text %}
+                            <span class="helptext">{{ form.cooking_time.help_text }}</span>
+                        {% endif %}
+                        {{ form.cooking_time.errors }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.servings.id_for_label }}">Number of Servings</label>
+                        {{ form.servings }}
+                        {% if form.servings.help_text %}
+                            <span class="helptext">{{ form.servings.help_text }}</span>
+                        {% endif %}
+                        {{ form.servings.errors }}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Ingredients & Instructions Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-list"></i>
+                    Ingredients & Instructions
+                </h3>
+                
+                <div class="form-group">
+                    <label for="{{ form.ingredents.id_for_label }}">
+                        Ingredients <span class="text-danger">*</span>
+                    </label>
+                    {{ form.ingredents }}
+                    {% if form.ingredents.help_text %}
+                        <span class="helptext">{{ form.ingredents.help_text }}</span>
+                    {% endif %}
+                    {{ form.ingredents.errors }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.instructions.id_for_label }}">
+                        Cooking Instructions <span class="text-danger">*</span>
+                    </label>
+                    {{ form.instructions }}
+                    {% if form.instructions.help_text %}
+                        <span class="helptext">{{ form.instructions.help_text }}</span>
+                    {% endif %}
+                    {{ form.instructions.errors }}
+                </div>
+            </div>
+            
+            <!-- Image Section -->
+            <div class="form-section">
+                <h3 class="section-title">
+                    <i class="fas fa-image"></i>
+                    Recipe Image
+                </h3>
+                
+                <div class="form-group">
+                    <label for="{{ form.image.id_for_label }}">Upload Image</label>
+                    
+                    {% if recipe and recipe.image %}
+                        <div class="current-image-box">
+                            <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+                            <p>📸 Current image (upload a new one to replace)</p>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="file-input-wrapper">
+                        {{ form.image }}
+                    </div>
+                    {% if form.image.help_text %}
+                        <span class="helptext">{{ form.image.help_text }}</span>
+                    {% endif %}
+                    {{ form.image.errors }}
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% if recipe %}{% url 'recipe_detail' recipe.pk %}{% else %}{% url 'recipe_list' %}{% endif %}" class="btn-cancel">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </a>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-save"></i>
+                    {{ button_text }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

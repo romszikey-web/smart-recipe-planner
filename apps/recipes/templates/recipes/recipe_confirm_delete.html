@@ -1,0 +1,269 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Delete Recipe - Smart Recipe Planner{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-container {
+        max-width: 650px;
+        margin: 60px auto;
+        padding: 0 20px;
+    }
+
+    .delete-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        border: 3px solid #dc3545;
+    }
+
+    .delete-header {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        padding: 40px 30px;
+        text-align: center;
+    }
+
+    .delete-icon {
+        font-size: 4.5rem;
+        margin-bottom: 20px;
+        animation: shake 0.6s;
+        display: block;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0) rotate(0deg); }
+        25% { transform: translateX(-10px) rotate(-5deg); }
+        50% { transform: translateX(10px) rotate(5deg); }
+        75% { transform: translateX(-10px) rotate(-5deg); }
+    }
+
+    .delete-header h2 {
+        font-size: 2rem;
+        margin: 0 0 10px 0;
+        font-weight: 700;
+    }
+
+    .delete-header p {
+        margin: 0;
+        font-size: 1.05rem;
+        opacity: 0.95;
+    }
+
+    .delete-body {
+        padding: 40px 35px;
+    }
+
+    .warning-box {
+        background: #fff3cd;
+        border-left: 5px solid #ffc107;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+    }
+
+    .warning-box i {
+        color: #ffc107;
+        font-size: 1.3rem;
+        margin-right: 10px;
+    }
+
+    .warning-box strong {
+        color: #856404;
+        font-size: 1.05rem;
+    }
+
+    .recipe-preview {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 25px;
+        margin: 25px 0;
+        border: 2px solid #dee2e6;
+    }
+
+    .recipe-preview h3 {
+        color: #212529;
+        margin-bottom: 15px;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    .preview-detail {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #dee2e6;
+        font-size: 0.95rem;
+    }
+
+    .preview-detail:last-child {
+        border-bottom: none;
+    }
+
+    .preview-label {
+        font-weight: 600;
+        color: #6c757d;
+    }
+
+    .preview-value {
+        color: #212529;
+    }
+
+    .delete-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .delete-actions button,
+    .delete-actions a {
+        flex: 1;
+        padding: 16px 30px;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 1.05rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .btn-delete-confirm {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    .btn-delete-confirm:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+    }
+
+    .btn-cancel-delete {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-cancel-delete:hover {
+        background: #5a6268;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    @media (max-width: 768px) {
+        .delete-card {
+            border-width: 2px;
+        }
+
+        .delete-header {
+            padding: 30px 20px;
+        }
+
+        .delete-body {
+            padding: 25px 20px;
+        }
+
+        .delete-actions {
+            flex-direction: column-reverse;
+        }
+
+        .delete-actions button,
+        .delete-actions a {
+            width: 100%;
+        }
+
+        .preview-detail {
+            flex-direction: column;
+            gap: 5px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <div class="delete-card">
+        <div class="delete-header">
+            <span class="delete-icon">⚠️</span>
+            <h2>Confirm Deletion</h2>
+            <p>This action cannot be undone!</p>
+        </div>
+        
+        <div class="delete-body">
+            <div class="warning-box">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Warning:</strong> You are about to permanently delete this recipe. All data will be lost forever.
+            </div>
+            
+            <p style="text-align: center; font-size: 1.1rem; color: #495057; margin: 20px 0;">
+                Are you sure you want to delete <strong style="color: #dc3545;">"{{ recipe.title }}"</strong>?
+            </p>
+            
+            <div class="recipe-preview">
+                <h3>📋 Recipe Details</h3>
+                
+                <div class="preview-detail">
+                    <span class="preview-label">
+                        <i class="fas fa-utensils"></i> Title:
+                    </span>
+                    <span class="preview-value">{{ recipe.title }}</span>
+                </div>
+                
+                {% if recipe.description %}
+                <div class="preview-detail">
+                    <span class="preview-label">
+                        <i class="fas fa-align-left"></i> Description:
+                    </span>
+                    <span class="preview-value">{{ recipe.description|truncatewords:15 }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="preview-detail">
+                    <span class="preview-label">
+                        <i class="fas fa-tag"></i> Meal Type:
+                    </span>
+                    <span class="preview-value">{{ recipe.get_meal_type_display }}</span>
+                </div>
+                
+                {% if recipe.cooking_time %}
+                <div class="preview-detail">
+                    <span class="preview-label">
+                        <i class="fas fa-clock"></i> Cooking Time:
+                    </span>
+                    <span class="preview-value">{{ recipe.cooking_time }} minutes</span>
+                </div>
+                {% endif %}
+                
+                <div class="preview-detail">
+                    <span class="preview-label">
+                        <i class="fas fa-calendar-alt"></i> Created:
+                    </span>
+                    <span class="preview-value">{{ recipe.created_at|date:"F d, Y" }}</span>
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="delete-actions">
+                    <a href="{% url 'recipe_detail' recipe.pk %}" class="btn-cancel-delete">
+                        <i class="fas fa-arrow-left"></i>
+                        No, Keep Recipe
+                    </a>
+                    <button type="submit" class="btn-delete-confirm">
+                        <i class="fas fa-trash-alt"></i>
+                        Yes, Delete Forever
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

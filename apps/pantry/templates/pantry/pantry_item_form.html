@@ -1,0 +1,296 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ title|default:"Add Pantry Item" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .form-header {
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .form-header h2 {
+        margin: 0;
+        color: #333;
+        font-size: 1.75rem;
+    }
+    
+    .form-header p {
+        margin: 5px 0 0 0;
+        color: #6c757d;
+    }
+    
+    .form-section {
+        margin-bottom: 30px;
+    }
+    
+    .form-section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .info-box {
+        background: #e7f3ff;
+        border-left: 4px solid #0d6efd;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+    }
+    
+    .info-box i {
+        color: #0d6efd;
+        margin-right: 8px;
+    }
+    
+    @media (max-width: 768px) {
+        .form-card {
+            padding: 25px 20px;
+        }
+        
+        .form-header h2 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2>
+                <i class="fas fa-box text-warning"></i> 
+                {{ title|default:"Add Pantry Item" }}
+            </h2>
+            <p class="text-muted">Fill in the details about your ingredient</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    {{ form.non_field_errors }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endif %}
+
+            <!-- Ingredient Selection Section -->
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fas fa-leaf"></i> Ingredient Information
+                </h3>
+
+                <div class="mb-3">
+                    <label for="{{ form.ingredient.id_for_label }}" class="form-label fw-semibold">
+                        Select Ingredient <span class="text-danger">*</span>
+                    </label>
+                    {{ form.ingredient }}
+                    {% if form.ingredient.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ form.ingredient.errors }}
+                        </div>
+                    {% endif %}
+                    <small class="form-text text-muted d-block mt-1">
+                        Choose an ingredient from the list or create a new one below
+                    </small>
+                </div>
+
+                <!-- New Ingredient Card -->
+                <div class="card border-primary mb-3">
+                    <div class="card-header bg-primary text-white">
+                        <i class="fas fa-plus-circle"></i> Add New Ingredient
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text text-muted small mb-3">
+                            If your ingredient isn't in the list above, you can add it here
+                        </p>
+                        
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="{{ form.new_ingredient_name.id_for_label }}" class="form-label">
+                                    New Ingredient Name
+                                </label>
+                                {{ form.new_ingredient_name }}
+                                {% if form.new_ingredient_name.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.new_ingredient_name.errors }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.new_ingredient_category.id_for_label }}" class="form-label">
+                                    Category
+                                </label>
+                                {{ form.new_ingredient_category }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.quantity.id_for_label }}" class="form-label fw-semibold">
+                            Quantity <span class="text-danger">*</span>
+                        </label>
+                        {{ form.quantity }}
+                        {% if form.quantity.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.quantity.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.unit.id_for_label }}" class="form-label fw-semibold">
+                            Unit <span class="text-danger">*</span>
+                        </label>
+                        {{ form.unit }}
+                        {% if form.unit.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.unit.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Storage Section -->
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fas fa-map-marker-alt"></i> Storage Location
+                </h3>
+                
+                <div class="mb-3">
+                    <label for="{{ form.location.id_for_label }}" class="form-label fw-semibold">
+                        Location <span class="text-danger">*</span>
+                    </label>
+                    {{ form.location }}
+                    {% if form.location.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ form.location.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Dates Section -->
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fas fa-calendar"></i> Date Tracking
+                </h3>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.purchase_date.id_for_label }}" class="form-label fw-semibold">
+                            Purchase Date
+                        </label>
+                        {{ form.purchase_date }}
+                        {% if form.purchase_date.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.purchase_date.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.expiration_date.id_for_label }}" class="form-label fw-semibold">
+                            Expiration Date
+                        </label>
+                        {{ form.expiration_date }}
+                        {% if form.expiration_date.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.expiration_date.errors }}
+                            </div>
+                        {% endif %}
+                        <small class="form-text text-muted d-block mt-1">
+                            <i class="fas fa-bell"></i> You'll get alerts when item is about to expire
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Section -->
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fas fa-exclamation-triangle"></i> Low Stock Alert
+                </h3>
+                
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Low Stock Alert:</strong> Set a minimum quantity to get notified when you're running low
+                </div>
+                
+                <div class="mb-3">
+                    <label for="{{ form.minimum_quantity.id_for_label }}" class="form-label fw-semibold">
+                        Minimum Quantity (Optional)
+                    </label>
+                    {{ form.minimum_quantity }}
+                    {% if form.minimum_quantity.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ form.minimum_quantity.errors }}
+                        </div>
+                    {% endif %}
+                    <small class="form-text text-muted d-block mt-1">
+                        Alert me when quantity falls below this level
+                    </small>
+                </div>
+            </div>
+
+            <!-- Notes Section -->
+            <div class="form-section">
+                <h3 class="form-section-title">
+                    <i class="fas fa-sticky-note"></i> Additional Notes
+                </h3>
+                
+                <div class="mb-3">
+                    <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold">
+                        Notes (Optional)
+                    </label>
+                    {{ form.notes }}
+                    {% if form.notes.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ form.notes.errors }}
+                        </div>
+                    {% endif %}
+                    <small class="form-text text-muted d-block mt-1">
+                        Add any additional information (brand, store, special instructions, etc.)
+                    </small>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="d-flex gap-3 justify-content-between mt-4 pt-3 border-top">
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> {{ button_text|default:"Save Item" }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,338 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}What Can I Cook?{% endblock %}
+
+{% block extra_css %}
+<style>
+    .recipes-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .recipe-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .recipe-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+    
+    .recipe-card.can-make {
+        border: 2px solid #28a745;
+    }
+    
+    .recipe-card.high-match {
+        border: 2px solid #ffc107;
+    }
+    
+    .recipe-img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+    }
+    
+    .recipe-img-placeholder {
+        width: 100%;
+        height: 220px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .recipe-body {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .recipe-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #212529;
+        min-height: 60px;
+    }
+    
+    .match-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+    }
+    
+    .match-badge.full {
+        background: #28a745;
+        color: white;
+    }
+    
+    .match-badge.high {
+        background: #ffc107;
+        color: #000;
+    }
+    
+    .match-badge.medium {
+        background: #17a2b8;
+        color: white;
+    }
+    
+    .match-badge.low {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .ingredient-status {
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .missing-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        max-height: 120px;
+        overflow-y: auto;
+    }
+    
+    .missing-list li {
+        padding: 5px 0;
+        font-size: 0.9rem;
+    }
+    
+    .recipe-meta {
+        display: flex;
+        justify-content: space-between;
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-top: auto;
+        padding-top: 15px;
+        border-top: 1px solid #e9ecef;
+    }
+    
+    .filter-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .recipe-title {
+            font-size: 1.1rem;
+            min-height: auto;
+        }
+        
+        .recipe-card {
+            margin-bottom: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="recipes-container">
+    <!-- Header -->
+    <div class="row align-items-center mb-4">
+        <div class="col-lg-8 mb-3 mb-lg-0">
+            <h1 class="mb-2">
+                <i class="fas fa-utensils text-success"></i> What Can I Cook?
+            </h1>
+            <p class="text-muted mb-0">
+                Recipes based on your pantry ingredients 
+                <span class="badge bg-primary">{{ pantry_count }} items</span>
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-box"></i> Back to Pantry
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-card">
+        <form method="get">
+            <div class="row align-items-end g-3">
+                <div class="col-md-10">
+                    <label for="min_match" class="form-label fw-semibold">
+                        <i class="fas fa-sliders-h"></i> Minimum Match Percentage
+                    </label>
+                    <input type="range" 
+                           class="form-range" 
+                           name="min_match" 
+                           id="min_match" 
+                           min="0" 
+                           max="100" 
+                           step="10" 
+                           value="{{ min_match }}"
+                           oninput="document.getElementById('matchValue').textContent = this.value + '%'">
+                    <div class="d-flex justify-content-between mt-2">
+                        <span class="text-muted small">0%</span>
+                        <span id="matchValue" class="badge bg-primary">{{ min_match }}%</span>
+                        <span class="text-muted small">100%</span>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Recipe Grid -->
+    {% if recipe_matches %}
+        <div class="row g-4">
+            {% for match in recipe_matches %}
+            <div class="col-md-6 col-lg-4">
+                <div class="recipe-card {% if match.can_make %}can-make{% elif match.match_percentage >= 75 %}high-match{% endif %}">
+                    <!-- Recipe Image -->
+                    {% if match.recipe.image %}
+                        <img src="{{ match.recipe.image.url }}" class="recipe-img" alt="{{ match.recipe.title }}">
+                    {% else %}
+                        <div class="recipe-img-placeholder">
+                            <i class="fas fa-utensils fa-3x text-white"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="recipe-body">
+                        <!-- Recipe Title -->
+                        <h3 class="recipe-title">{{ match.recipe.title }}</h3>
+                        
+                        <!-- Match Badge -->
+                        {% if match.can_make %}
+                            <span class="match-badge full">
+                                <i class="fas fa-check-circle"></i> 100% Match - Can Make!
+                            </span>
+                        {% elif match.match_percentage >= 75 %}
+                            <span class="match-badge high">
+                                <i class="fas fa-star"></i> {{ match.match_percentage }}% Match
+                            </span>
+                        {% elif match.match_percentage >= 50 %}
+                            <span class="match-badge medium">
+                                <i class="fas fa-chart-line"></i> {{ match.match_percentage }}% Match
+                            </span>
+                        {% else %}
+                            <span class="match-badge low">
+                                <i class="fas fa-circle"></i> {{ match.match_percentage }}% Match
+                            </span>
+                        {% endif %}
+
+                        <!-- Ingredient Status -->
+                        <div class="ingredient-status">
+                            <p class="mb-2">
+                                <i class="fas fa-check text-success"></i> 
+                                <strong>{{ match.matching_count }}/{{ match.total_count }}</strong> ingredients available
+                            </p>
+                        </div>
+
+                        <!-- Missing Ingredients -->
+                        {% if match.missing_ingredients %}
+                            <div class="mb-3">
+                                <p class="mb-2 fw-semibold text-danger">
+                                    <i class="fas fa-times-circle"></i> Missing:
+                                </p>
+                                <ul class="missing-list">
+                                    {% for ingredient in match.missing_ingredients|slice:":5" %}
+                                        <li>
+                                            <i class="fas fa-minus text-danger"></i> {{ ingredient }}
+                                        </li>
+                                    {% endfor %}
+                                    {% if match.missing_ingredients|length > 5 %}
+                                        <li class="text-muted">
+                                            <i class="fas fa-ellipsis-h"></i> 
+                                            + {{ match.missing_ingredients|length|add:"-5" }} more
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                        <!-- Recipe Meta -->
+                        <div class="recipe-meta">
+                            <span>
+                                <i class="fas fa-clock"></i> 
+                                {% if match.recipe.cooking_time %}
+                                    {{ match.recipe.cooking_time }} mins
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                            <span>
+                                <i class="fas fa-user"></i> 
+                                {% if match.recipe.servings %}
+                                    {{ match.recipe.servings }} servings
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-grid gap-2 mt-3">
+                            <a href="{% url 'recipe_detail' match.recipe.pk %}" class="btn btn-primary">
+                                <i class="fas fa-eye"></i> View Recipe
+                            </a>
+                            {% if not match.can_make %}
+                                <form method="post" action="{% url 'add_missing_to_shopping_list' match.recipe.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-success w-100">
+                                        <i class="fas fa-cart-plus"></i> Add Missing to Cart
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <h4 class="mb-3">No Recipes Found</h4>
+            <p class="text-muted mb-4">
+                {% if pantry_count == 0 %}
+                    Your pantry is empty. Add some ingredients to see recipe suggestions!
+                {% else %}
+                    Try lowering the minimum match percentage or add more ingredients to your pantry.
+                {% endif %}
+            </p>
+            <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-box"></i> Manage Pantry
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

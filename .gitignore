@@ -1,0 +1,18 @@
+# Ignore environment variables
+.env
+
+# Python general stuff
+__pycache__/
+*.pyc
+
+# Django specific (if using)
+db.sqlite3
+/staticfiles/
+media/
+
+# Virtual environment
+venv/
+env/
+
+# VS Code settings (optional)
+.vscode/

@@ -1,0 +1,246 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Home - Smart Recipe Planner{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 100px 20px 80px;
+        text-align: center;
+    }
+    
+    .hero-section h1 {
+        font-size: clamp(2.5rem, 6vw, 4rem);
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .hero-section p {
+        font-size: clamp(1.1rem, 3vw, 1.5rem);
+        margin-bottom: 2.5rem;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+        opacity: 0.95;
+    }
+    
+    .hero-buttons {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+    
+    .hero-btn {
+        padding: 1.2rem 2.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .hero-btn-primary {
+        background: #ff9800;
+        color: white;
+    }
+    
+    .hero-btn-primary:hover {
+        background: #e68900;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    
+    .hero-btn-secondary {
+        background: white;
+        color: #667eea;
+    }
+    
+    .hero-btn-secondary:hover {
+        background: #f0f0f0;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    
+    .features-section {
+        max-width: 1200px;
+        margin: 80px auto;
+        padding: 0 20px;
+    }
+    
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        margin-top: 50px;
+    }
+    
+    .feature-card {
+        background: white;
+        padding: 40px 30px;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    }
+    
+    .feature-icon {
+        font-size: 3.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .feature-card h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+    
+    .feature-card p {
+        color: #666;
+        line-height: 1.7;
+    }
+    
+    .cta-section {
+        background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+        color: white;
+        padding: 80px 20px;
+        text-align: center;
+        margin-top: 80px;
+    }
+    
+    .cta-section h2 {
+        font-size: clamp(2rem, 5vw, 3rem);
+        margin-bottom: 1.5rem;
+    }
+    
+    .cta-section p {
+        font-size: 1.2rem;
+        margin-bottom: 2rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 60px 20px 50px;
+        }
+        
+        .hero-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .hero-btn {
+            width: 100%;
+            max-width: 300px;
+            justify-content: center;
+        }
+        
+        .features-section {
+            margin: 50px auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h1>🍳 Welcome to Smart Recipe Planner</h1>
+    <p>Your personal assistant for managing pantry items, planning meals, and generating smart shopping lists.</p>
+    
+    {% if user.is_authenticated %}
+        <div class="hero-buttons">
+            <a href="{% url 'recipe_list' %}" class="hero-btn hero-btn-primary">
+                <i class="fas fa-book-open"></i> Browse Recipes
+            </a>
+            <a href="{% url 'dashboard' %}" class="hero-btn hero-btn-secondary">
+                <i class="fas fa-box"></i> My Pantry
+            </a>
+        </div>
+        <p style="margin-top: 2rem; font-size: 1.2rem;">
+            👋 Welcome back, <strong>{{ user.first_name }}!</strong>
+        </p>
+    {% else %}
+        <div class="hero-buttons">
+            <a href="{% url 'register' %}" class="hero-btn hero-btn-primary">
+                <i class="fas fa-user-plus"></i> Get Started Free
+            </a>
+            <a href="{% url 'login' %}" class="hero-btn hero-btn-secondary">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="features-section">
+    <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 1rem; color: #333;">
+        Why Choose Smart Recipe Planner?
+    </h2>
+    <p style="text-align: center; color: #666; font-size: 1.1rem; max-width: 700px; margin: 0 auto 3rem;">
+        Everything you need to organize your kitchen, reduce waste, and cook delicious meals
+    </p>
+    
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">📦</div>
+            <h3>Smart Pantry</h3>
+            <p>Track your ingredients, expiration dates, and get alerts before items go bad. Never waste food again!</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">🍽️</div>
+            <h3>Recipe Discovery</h3>
+            <p>Find amazing recipes based on what you already have. Filter by meal type, dietary preferences, and cooking time.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">🛒</div>
+            <h3>Shopping Lists</h3>
+            <p>Auto-generate shopping lists from recipes. Check off items as you shop and stay organized.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">✨</div>
+            <h3>What Can I Cook?</h3>
+            <p>See what recipes you can make right now with your pantry items. Get cooking suggestions instantly!</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">👨‍🍳</div>
+            <h3>Share Recipes</h3>
+            <p>Create and share your favorite recipes with the community. Build your personal recipe collection.</p>
+        </div>
+        
+        <div class="feature-card">
+            <div class="feature-icon">💰</div>
+            <h3>Save Money</h3>
+            <p>Reduce food waste, plan better, and save money by using what you already have in your pantry.</p>
+        </div>
+    </div>
+</div>
+
+{% if not user.is_authenticated %}
+<div class="cta-section">
+    <h2>Ready to Get Started?</h2>
+    <p>Join thousands of home cooks who are already saving time and reducing waste with Smart Recipe Planner!</p>
+    <a href="{% url 'register' %}" class="hero-btn hero-btn-secondary" style="background: white; color: #ff9800;">
+        <i class="fas fa-rocket"></i> Create Free Account
+    </a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,317 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Profile - Smart Recipe Planner{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 16px;
+        padding: 50px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        text-align: center;
+    }
+
+    .profile-avatar {
+        margin-bottom: 30px;
+    }
+
+    .profile-avatar img {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid #f0f0f0;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+
+    .profile-avatar img:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+    }
+
+    .profile-avatar-placeholder {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .profile-avatar-placeholder i {
+        font-size: 4rem;
+        color: white;
+    }
+
+    .profile-name {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 10px;
+    }
+
+    .profile-info {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 30px;
+        margin: 30px 0;
+        text-align: left;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-icon {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+        flex-shrink: 0;
+    }
+
+    .info-icon i {
+        color: white;
+        font-size: 1.3rem;
+    }
+
+    .info-content {
+        flex: 1;
+    }
+
+    .info-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        font-size: 1.1rem;
+        color: #212529;
+        font-weight: 600;
+    }
+
+    .dietary-badge {
+        display: inline-block;
+        padding: 8px 18px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: white;
+    }
+
+    .dietary-badge.vegan {
+        background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%);
+    }
+
+    .dietary-badge.vegetarian {
+        background: linear-gradient(135deg, #8bc34a 0%, #aed581 100%);
+    }
+
+    .dietary-badge.glutten_free {
+        background: linear-gradient(135deg, #ff5722 0%, #ff7043 100%);
+    }
+
+    .dietary-badge.none {
+        background: linear-gradient(135deg, #9e9e9e 0%, #bdbdbd 100%);
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .profile-btn {
+        padding: 15px 30px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.05rem;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .btn-primary-custom {
+        background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+    }
+
+    .btn-primary-custom:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(255, 152, 0, 0.4);
+    }
+
+    .btn-secondary-custom {
+        background: #2196f3;
+        color: white;
+        box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+    }
+
+    .btn-secondary-custom:hover {
+        background: #1976d2;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+    }
+
+    .btn-outline-custom {
+        background: white;
+        color: #495057;
+        border: 2px solid #e9ecef;
+    }
+
+    .btn-outline-custom:hover {
+        background: #f8f9fa;
+        border-color: #dee2e6;
+        transform: translateY(-3px);
+    }
+
+    .btn-logout {
+        background: #dc3545;
+        color: white;
+        margin-top: 20px;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    .btn-logout:hover {
+        background: #c82333;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+    }
+
+    @media (max-width: 768px) {
+        .profile-card {
+            padding: 35px 25px;
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+        }
+
+        .profile-info {
+            padding: 20px;
+        }
+
+        .info-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="profile-avatar">
+            {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" alt="Profile Picture">
+            {% else %}
+                <div class="profile-avatar-placeholder">
+                    <i class="fas fa-user"></i>
+                </div>
+            {% endif %}
+        </div>
+
+        <h1 class="profile-name">{{ user.first_name }} {{ user.last_name }}</h1>
+
+        <div class="profile-info">
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="info-content">
+                    <div class="info-label">Email Address</div>
+                    <div class="info-value">{{ user.email }}</div>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="info-content">
+                    <div class="info-label">Full Name</div>
+                    <div class="info-value">{{ user.first_name }} {{ user.last_name }}</div>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <div class="info-content">
+                    <div class="info-label">Dietary Preference</div>
+                    <span class="dietary-badge {{ user.dietary_preference }}">
+                        {{ user.get_dietary_preference_display }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="{% url 'profile_edit' %}" class="profile-btn btn-primary-custom">
+                <i class="fas fa-edit"></i>
+                Edit Profile
+            </a>
+
+            <a href="{% url 'my_recipes' %}" class="profile-btn btn-secondary-custom">
+                <i class="fas fa-heart"></i>
+                My Recipes
+            </a>
+
+            <a href="{% url 'recipe_create' %}" class="profile-btn btn-outline-custom">
+                <i class="fas fa-plus-circle"></i>
+                Create New Recipe
+            </a>
+
+            <a href="{% url 'recipe_list' %}" class="profile-btn btn-outline-custom">
+                <i class="fas fa-search"></i>
+                Browse All Recipes
+                </a>
+
+            <a href="{% url 'dashboard' %}" class="profile-btn btn-outline-custom">
+                <i class="fas fa-box"></i>
+                My Pantry
+            </a>
+        </div>
+
+        <a href="{% url 'logout' %}" class="profile-btn btn-logout">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Delete Pantry Item{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-container {
+        max-width: 600px;
+        margin: 60px auto;
+        padding: 0 20px;
+    }
+    
+    .delete-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border: 2px solid #dc3545;
+    }
+    
+    .delete-header {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+    
+    .delete-header i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        animation: shake 0.5s;
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+    
+    .delete-header h2 {
+        margin: 0;
+        font-size: 1.75rem;
+    }
+    
+    .delete-body {
+        padding: 30px;
+    }
+    
+    .item-details {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+    
+    .item-details h5 {
+        color: #495057;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+    
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-label {
+        font-weight: 600;
+        color: #6c757d;
+    }
+    
+    .detail-value {
+        color: #212529;
+    }
+    
+    .warning-box {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        border-radius: 6px;
+        margin: 20px 0;
+    }
+    
+    .warning-box i {
+        color: #ffc107;
+        margin-right: 8px;
+    }
+    
+    @media (max-width: 576px) {
+        .delete-header {
+            padding: 20px;
+        }
+        
+        .delete-body {
+            padding: 20px;
+        }
+        
+        .detail-row {
+            flex-direction: column;
+            gap: 5px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <div class="delete-card">
+        <div class="delete-header">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h2>Confirm Deletion</h2>
+            <p class="mb-0">This action cannot be undone</p>
+        </div>
+        
+        <div class="delete-body">
+            <div class="warning-box">
+                <i class="fas fa-info-circle"></i>
+                <strong>Warning:</strong> You are about to permanently delete this item from your pantry.
+            </div>
+
+            <p class="text-center mb-3">
+                Are you sure you want to delete <strong>{{ pantry_item.ingredient.name }}</strong>?
+            </p>
+            
+            <div class="item-details">
+                <h5>
+                    <i class="fas fa-clipboard-list"></i> Item Details
+                </h5>
+                
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-leaf"></i> Ingredient:
+                    </span>
+                    <span class="detail-value">{{ pantry_item.ingredient.name }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-balance-scale"></i> Quantity:
+                    </span>
+                    <span class="detail-value">{{ pantry_item.quantity }} {{ pantry_item.unit }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-map-marker-alt"></i> Location:
+                    </span>
+                    <span class="detail-value">{{ pantry_item.get_location_display }}</span>
+                </div>
+                
+                {% if pantry_item.expiration_date %}
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-calendar-times"></i> Expires:
+                    </span>
+                    <span class="detail-value">{{ pantry_item.expiration_date|date:"M d, Y" }}</span>
+                </div>
+                {% endif %}
+                
+                {% if pantry_item.notes %}
+                <div class="detail-row">
+                    <span class="detail-label">
+                        <i class="fas fa-sticky-note"></i> Notes:
+                    </span>
+                    <span class="detail-value">{{ pantry_item.notes|truncatewords:20 }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <form method="post" class="mt-4">
+                {% csrf_token %}
+                <div class="d-grid gap-3">
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        <i class="fas fa-trash"></i> Yes, Delete Item
+                    </button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-arrow-left"></i> No, Keep Item
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

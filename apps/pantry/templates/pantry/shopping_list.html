@@ -1,0 +1,360 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Shopping List{% endblock %}
+
+{% block extra_css %}
+<style>
+    .shopping-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .progress-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .progress-bar-custom {
+        height: 35px;
+        border-radius: 8px;
+        background: #e9ecef;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+        transition: width 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+    }
+    
+    .list-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .list-header {
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .shopping-item {
+        padding: 15px;
+        border-bottom: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .shopping-item:last-child {
+        border-bottom: none;
+    }
+
+    .shopping-item:hover {
+        background: #f8f9fa;
+    }
+
+    .shopping-item.purchased {
+        opacity: 0.6;
+        background: #f8f9fa;
+    }
+
+    .item-checkbox {
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .item-content {
+        flex-grow: 1;
+    }
+
+    .item-name {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 2px;
+    }
+
+    .item-name.crossed {
+        text-decoration: line-through;
+        color: #6c757d;
+    }
+
+    .item-details {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .item-notes {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-top: 5px;
+        font-style: italic;
+    }
+
+    .item-recipe {
+        font-size: 0.85rem;
+        color: #0d6efd;
+        margin-top: 5px;
+    }
+
+    .quick-actions {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .shopping-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .item-actions {
+            width: 100%;
+            margin-top: 10px;
+        }
+    }
+
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+        
+        .shopping-item {
+            padding: 10px 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="shopping-container">
+    <!-- Header -->
+    <div class="row align-items-center mb-4">
+        <div class="col-lg-8 mb-3 mb-lg-0">
+            <h1 class="mb-2">
+                <i class="fas fa-shopping-cart text-success"></i> {{ shopping_list.name }}
+            </h1>
+            <p class="text-muted mb-0">
+                {{ purchased_count }} of {{ total_count }} items purchased
+                {% if total_count > 0 %}
+                    <span class="badge bg-primary">{{ completion_percentage }}%</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="col-lg-4">
+            <div class="d-flex gap-2 justify-content-lg-end flex-column flex-sm-row no-print">
+                <a href="{% url 'shopping_list_add_item' %}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Add Item
+                </a>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-box"></i> Pantry
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    {% if total_count > 0 %}
+    <div class="progress-card no-print">
+        <h6 class="mb-3">
+            <i class="fas fa-tasks"></i> Shopping Progress
+        </h6>
+        <div class="progress-bar-custom">
+            <div class="progress-fill" style="width: {{ completion_percentage }}%">
+                {{ purchased_count }} / {{ total_count }} items
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Shopping List Items -->
+    {% if items %}
+        <div class="row">
+            <!-- To Buy Column -->
+            <div class="col-lg-6 mb-4">
+                <div class="list-card">
+                    <div class="list-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list text-warning"></i> To Buy
+                            <span class="badge bg-warning text-dark">{{ to_buy_count }}</span>
+                        </h5>
+                    </div>
+                    
+                    {% for item in items %}
+                        {% if not item.is_purchased %}
+                        <div class="shopping-item">
+                            <input type="checkbox" 
+                                class="item-checkbox form-check-input"
+                                onclick="window.location.href='{% url 'shopping_list_toggle_item' item.pk %}'">
+                            
+                            <div class="item-content">
+                                <div class="item-name">{{ item.display_name }}</div>
+                                <div class="item-details">
+                                    <i class="fas fa-balance-scale"></i> {{ item.quantity }} {{ item.unit }}
+                                </div>
+                                {% if item.notes %}
+                                    <div class="item-notes">
+                                        <i class="fas fa-sticky-note"></i> {{ item.notes }}
+                                    </div>
+                                {% endif %}
+                                {% if item.recipe %}
+                                    <div class="item-recipe">
+                                        <i class="fas fa-utensils"></i> For: {{ item.recipe.title }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="item-actions no-print">
+                                <a href="{% url 'shopping_list_delete_item' item.pk %}" 
+                                class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Remove this item?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if purchased_count == total_count %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <h5 class="text-success">All items purchased! 🎉</h5>
+                            <p class="text-muted">Great job completing your shopping!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Purchased Column -->
+            <div class="col-lg-6 mb-4">
+                <div class="list-card">
+                    <div class="list-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-check text-success"></i> Purchased
+                            <span class="badge bg-success">{{ purchased_count }}</span>
+                        </h5>
+                    </div>
+                    
+                    {% for item in items %}
+                        {% if item.is_purchased %}
+                        <div class="shopping-item purchased">
+                            <input type="checkbox" 
+                                class="item-checkbox form-check-input"
+                                checked
+                                onclick="window.location.href='{% url 'shopping_list_toggle_item' item.pk %}'">
+                            
+                            <div class="item-content">
+                                <div class="item-name crossed">{{ item.display_name }}</div>
+                                <div class="item-details">
+                                    <i class="fas fa-balance-scale"></i> {{ item.quantity }} {{ item.unit }}
+                                </div>
+                            </div>
+                            
+                            <div class="item-actions no-print">
+                                <a href="{% url 'shopping_list_delete_item' item.pk %}" 
+                                class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Remove this item?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if purchased_count == 0 %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="fas fa-shopping-basket fa-2x mb-3"></i>
+                            <p class="mb-0">No items purchased yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions no-print">
+            <h6 class="mb-3">
+                <i class="fas fa-bolt"></i> Quick Actions
+            </h6>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-outline-primary" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print List
+                </button>
+                <a href="{% url 'recipes_from_pantry' %}" class="btn btn-outline-success">
+                    <i class="fas fa-utensils"></i> Find Recipes
+                </a>
+                <button class="btn btn-outline-info" onclick="shareList()">
+                    <i class="fas fa-share-alt"></i> Share List
+                </button>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Empty State -->
+        <div class="list-card">
+            <div class="empty-state">
+                <i class="fas fa-cart-plus"></i>
+                <h4 class="mb-3">Your shopping list is empty</h4>
+                <p class="text-muted mb-4">Add items manually or from recipes to get started</p>
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    <a href="{% url 'shopping_list_add_item' %}" class="btn btn-success btn-lg">
+                        <i class="fas fa-plus"></i> Add Item
+                    </a>
+                    <a href="{% url 'recipes_from_pantry' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-utensils"></i> Browse Recipes
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function shareList() {
+    const listText = Array.from(document.querySelectorAll('.shopping-item:not(.purchased) .item-name'))
+        .map(item => '• ' + item.textContent)
+        .join('\n');
+    
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ shopping_list.name }}',
+            text: 'Shopping List:\n\n' + listText
+        }).catch(err => console.log('Error sharing:', err));
+    }  else {
+        navigator.clipboard.writeText(listText).then(() => {
+            alert('Shopping list copied to clipboard!');
+        });
+    }
+}
+</script>
+{% endblock %}
