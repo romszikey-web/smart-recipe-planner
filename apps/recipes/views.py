@@ -5,6 +5,8 @@ from django.core.paginator import Paginator
 from .models import Recipe
 from .forms import RecipeForm
 from django.db.models import Q
+from apps.pantry.models import PantryItem
+from .api_service import MealDBService
 
 # Create your views here.
 def recipe_list(request):
@@ -207,3 +209,143 @@ def user_recipes(request, user_id):
         'dietary_choices': Recipe.DIETARY_CHOICES,
     }
     return render(request, 'recipes/recipe_list.html', context)
+
+@login_required
+def browse_external_recipes(request):
+    search_query = request.GET.get('search', '')
+    category = request.GET.get('category', '')
+
+    recipes = []
+    categories = []
+
+    if search_query:
+        recipes = MealDBService.search_by_name(search_query)
+    elif category:
+        recipes = MealDBService.filter_by_category(category)
+    else:
+        categories = MealDBService.get_categories()
+
+    context = {
+        'recipes': recipes,
+        'categories': categories,
+        'search_query': search_query,
+        'selected_category': category,
+    }
+    return render(request, 'recipes/browse_external.html', context)
+
+@login_required
+def external_recipe_detail(request, meal_id):
+    recipe = MealDBService.get_recipe_details(meal_id)
+
+    if not recipe:
+        messages.error(request, 'Recipe not found!')
+        return redirect('browse_external_recipes')
+    
+    ingredients = []
+    for i in range(1, 21):
+        ingredient = recipe.get(f'strIngredient{i}', '').strip()
+        measure = recipe.get(f'strMeasure{i}', '').strip()
+
+        if ingredient:
+            ingredients.append({
+                'name': ingredient,
+                'measure': measure
+            })
+
+    user_pantry = PantryItem.objects.filter(
+        user=request.user
+    ).values_list('ingredient__name', flat=True)
+    
+    pantry_set = set(ing.lower() for ing in user_pantry)
+
+    for ing in ingredients:
+        ing_name = ing['name'].lower()
+        ing['in_pantry'] = any(
+            pantry_ing in ing_name or ing_name in pantry_ing
+            for pantry_ing in pantry_set
+        )
+
+    total_ingredients = len(ingredients)
+    matching_ingredients = sum(1 for ing in ingredients if ing['in_pantry'])
+    match_percentage = (matching_ingredients / total_ingredients * 100) if total_ingredients > 0 else 0
+
+    context = {
+        'recipe': recipe,
+        'ingredients': ingredients,
+        'match_percentage': round(match_percentage, 1),
+        'matching_count': matching_ingredients,
+        'total_count': total_ingredients,
+    }
+    return render(request, 'recipes/external_recipe_detail.html', context)
+
+@login_required
+def search_recipes_by_pantry(request):
+    pantry_items = PantryItem.objects.filter(
+        user=request.user
+    ).select_related('ingredient')
+
+    pantry_ingredient_names = [
+        item.ingredient.name
+        for item in pantry_items
+    ]
+
+    if not pantry_ingredient_names:
+        messages.info(request, 'Your pantry is empty! Add some ingredients first.')
+        return redirect('dashboard')
+    
+    recipes = MealDBService.search_by_pantry_items(pantry_ingredient_names)
+
+    context = {
+        'recipes': recipes,
+        'pantry_count': len(pantry_ingredient_names),
+        'pantry_items': pantry_ingredient_names[:10],  # Show first 10 ingredients used
+    }
+    return render(request, 'recipes/pantry_recipe_search.html', context)
+
+@login_required
+def save_external_recipe(request, meal_id):
+    if request.method != 'POST':
+        return redirect('browse_external_recipes')
+    
+    external_recipe = MealDBService.get_recipe_details(meal_id)
+
+    if not external_recipe:
+        messages.error(request, 'Recipe not found!')
+        return redirect('browse_external_recipes')
+    
+    existing = Recipe.objects.filter(
+        author=request.user,
+        title=external_recipe['strMeal']
+    ).exists()
+
+    if existing:
+        messages.info(request, 'You already saved this recipe!')
+        return redirect('external_recipe_detail', meal_id=meal_id)
+    
+    ingredients_list = []
+    for i in range(1, 21):
+        ingredient = external_recipe.get(f'strIngredient{i}', '').strip()
+        measure = external_recipe.get(f'strMeasure{i}', '').strip()
+
+        if ingredient:
+            if measure:
+                ingredients_list.append(f"{measure} {ingredient}")
+            else:
+                ingredients_list.append(ingredient)
+    
+    ingredients_str = ", ".join(ingredients_list)
+    
+
+    recipe = Recipe.objects.create(
+    author=request.user,
+    title=external_recipe['strMeal'],
+    description=external_recipe.get('strInstructions', '')[:200],  # cleaner description
+    ingredents=ingredients_str,
+    instructions=external_recipe.get('strInstructions', ''),
+    meal_type='dinner',
+    dietary_preferences='none',
+    image_url=external_recipe.get('strMealThumb', ''),  # ✅ Save MealDB image here
+)
+
+    messages.success(request, f'Successfully saved "{external_recipe["strMeal"]}" to your recipes!')
+    return redirect('recipe_detail', pk=recipe.pk)

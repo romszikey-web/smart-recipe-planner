@@ -541,6 +541,8 @@
         <div class="recipe-image-wrapper">
             {% if recipe.image %}
                 <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="recipe-image">
+            {% elif recipe.image_url %}
+                <img src="{{ recipe.image_url }}" alt="{{ recipe.title }}" class="recipe-image">
             {% else %}
                 <img src="{% static 'images/placeholder-recipe.jpg' %}" alt="{{ recipe.title }}" class="recipe-image">
             {% endif %}

@@ -1,0 +1,352 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Browse External Recipes - Smart Planner{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Reusing your existing recipe styles */
+    .recipes-header {
+        text-align: center;
+        padding: 3rem 2rem 2rem;
+        background: linear-gradient(135deg, var(--background) 0%, #e3f2fd 100%);
+    }
+
+    .recipes-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: var(--text-color);
+    }
+
+    .recipes-header p {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto 1.5rem;
+    }
+
+    .quick-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 1.5rem;
+    }
+
+    .quick-actions a {
+        padding: 0.75rem 1.5rem;
+        background: var(--primary-color);
+        color: var(--white);
+        text-decoration: none;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .quick-actions a:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+    }
+
+    .quick-actions a.secondary {
+        background: var(--secondary-color);
+    }
+
+    .quick-actions a.secondary:hover {
+        background: #151521;
+    }
+
+    .search-filter-section {
+        background: var(--white);
+        padding: 2rem;
+        border-radius: var(--border-radius-lg);
+        margin: 2rem auto;
+        max-width: 1400px;
+        box-shadow: var(--shadow);
+    }
+
+    .search-bar {
+        display: flex;
+        gap: 0.75rem;
+        width: 100%;
+        margin-bottom: 1.5rem;
+    }
+
+    .search-bar input {
+        flex: 1;
+        min-width: 250px;
+        padding: 1rem 1.25rem;
+        border: 2px solid var(--border-color);
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        transition: var(--transition);
+    }
+
+    .search-bar input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.1);
+    }
+
+    .search-bar button {
+        padding: 1rem 2rem;
+        background: var(--primary-color);
+        color: var(--white);
+        border: none;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        white-space: nowrap;
+    }
+
+    .search-bar button:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+    }
+
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1.5rem;
+        padding: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .category-card {
+        background: var(--white);
+        border-radius: var(--border-radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+
+    .category-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .category-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+
+    .category-content {
+        padding: 1.5rem;
+        text-align: center;
+    }
+
+    .category-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--text-color);
+    }
+
+    .category-description {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .recipes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+        padding: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+        align-items: start;
+    }
+
+    .recipe-card {
+        background: var(--white);
+        border-radius: var(--border-radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .recipe-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .recipe-image-wrapper {
+        width: 100%;
+        height: 220px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+    }
+
+    .recipe-image {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .recipe-content {
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .recipe-title {
+        font-size: 1.3rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-color);
+        font-weight: 600;
+    }
+
+    .recipe-footer {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .recipe-footer a {
+        display: inline-block;
+        width: 100%;
+        padding: 0.75rem;
+        background: var(--primary-color);
+        color: var(--white);
+        text-align: center;
+        text-decoration: none;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .recipe-footer a:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+    }
+
+    .no-results {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-muted);
+    }
+
+    .no-results h2 {
+        margin-bottom: 1rem;
+        color: var(--text-color);
+    }
+
+    @media (max-width: 768px) {
+        .recipes-header h1 {
+            font-size: 2rem;
+        }
+
+        .search-bar {
+            flex-direction: column;
+        }
+
+        .quick-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .quick-actions a {
+            text-align: center;
+        }
+
+        .recipes-grid,
+        .categories-grid {
+            grid-template-columns: 1fr;
+            padding: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="recipes-header">
+    <h1>🌍 Browse External Recipes</h1>
+    <p>Discover delicious recipes from around the world using TheMealDB</p>
+    
+    <div class="quick-actions">
+        <a href="{% url 'search_recipes_by_pantry' %}">
+            🥘 Find Recipes from My Pantry
+        </a>
+        <a href="{% url 'recipe_list' %}" class="secondary">
+            📖 Browse My Recipes
+        </a>
+    </div>
+</div>
+
+<!-- Search Section -->
+<div class="search-filter-section">
+    <form method="get" class="search-filter-form">
+        <div class="search-bar">
+            <input 
+                type="text" 
+                name="search" 
+                placeholder="Search recipes by name (e.g., chicken, pasta, salad)..." 
+                value="{{ search_query }}"
+            >
+            <button type="submit">🔍 Search</button>
+        </div>
+        {% if search_query or selected_category %}
+        <a href="{% url 'browse_external_recipes' %}" class="btn" style="max-width: 200px; margin: 0 auto; background: var(--secondary-color);">
+            ✕ Clear Search
+        </a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Display Categories -->
+{% if categories %}
+<div class="categories-grid">
+    {% for category in categories %}
+    <a href="?category={{ category.strCategory }}" class="category-card">
+        <img src="{{ category.strCategoryThumb }}" alt="{{ category.strCategory }}" class="category-image">
+        <div class="category-content">
+            <h3 class="category-title">{{ category.strCategory }}</h3>
+            <p class="category-description">{{ category.strCategoryDescription|truncatewords:15 }}</p>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Display Recipes -->
+{% if recipes %}
+<div class="recipes-grid">
+    {% for recipe in recipes %}
+    <div class="recipe-card">
+        <div class="recipe-image-wrapper">
+            <img src="{{ recipe.strMealThumb }}" alt="{{ recipe.strMeal }}" class="recipe-image">
+        </div>
+        
+        <div class="recipe-content">
+            <h3 class="recipe-title">{{ recipe.strMeal }}</h3>
+            
+            <div class="recipe-footer">
+                <a href="{% url 'external_recipe_detail' recipe.idMeal %}">View Full Recipe</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% elif search_query or selected_category %}
+<div class="no-results">
+    <h2>No recipes found</h2>
+    <p>Try searching for something else or browse our categories</p>
+    <a href="{% url 'browse_external_recipes' %}" class="btn" style="max-width: 250px; margin: 1rem auto;">
+        Browse Categories
+    </a>
+</div>
+{% endif %}
+{% endblock %}

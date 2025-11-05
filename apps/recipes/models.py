@@ -37,6 +37,7 @@ class Recipe(models.Model):
     servings = models.PositiveIntegerField(null=True, blank=True)
 
     image = models.ImageField(upload_to="recipe_images/", null=True, blank=True)
+    image_url = models.URLField(blank=True, null=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

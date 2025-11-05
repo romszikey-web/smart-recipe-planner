@@ -1,0 +1,368 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ recipe.strMeal }} - Smart Planner{% endblock %}
+
+{% block extra_css %}
+<style>
+    .recipe-detail-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+    }
+
+    .recipe-header {
+        background: var(--white);
+        border-radius: var(--border-radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        margin-bottom: 2rem;
+    }
+
+    .recipe-hero {
+        position: relative;
+        height: 400px;
+        overflow: hidden;
+    }
+
+    .recipe-hero img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .recipe-hero-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        padding: 2rem;
+        color: var(--white);
+    }
+
+    .recipe-hero-overlay h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .recipe-meta-tags {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+    }
+
+    .meta-tag {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        padding: 0.5rem 1rem;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+    }
+
+    .recipe-actions {
+        padding: 1.5rem 2rem;
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .recipe-actions form {
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        max-width: none;
+        flex: 1;
+    }
+
+    .recipe-actions button {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        background: var(--primary-color);
+        color: var(--white);
+        border: none;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .recipe-actions button:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+    }
+
+    .recipe-actions a {
+        flex: 1;
+        padding: 0.875rem 1.5rem;
+        background: var(--secondary-color);
+        color: var(--white);
+        text-decoration: none;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        text-align: center;
+        transition: var(--transition);
+    }
+
+    .recipe-actions a:hover {
+        background: #151521;
+        transform: translateY(-2px);
+    }
+
+    .recipe-body {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2rem;
+    }
+
+    .recipe-sidebar,
+    .recipe-main {
+        background: var(--white);
+        border-radius: var(--border-radius-lg);
+        padding: 2rem;
+        box-shadow: var(--shadow);
+    }
+
+    .sidebar-section {
+        margin-bottom: 2rem;
+    }
+
+    .sidebar-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .sidebar-section h3 {
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+        color: var(--text-color);
+        border-bottom: 2px solid var(--primary-color);
+        padding-bottom: 0.5rem;
+    }
+
+    .match-indicator {
+        background: linear-gradient(135deg, #4caf50 0%, #8bc34a 100%);
+        color: var(--white);
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        text-align: center;
+        margin-bottom: 1rem;
+    }
+
+    .match-indicator.partial {
+        background: linear-gradient(135deg, #ff9800 0%, #ffb74d 100%);
+    }
+
+    .match-indicator.low {
+        background: linear-gradient(135deg, #f44336 0%, #ef5350 100%);
+    }
+
+    .match-percentage {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+
+    .match-text {
+        font-size: 0.9rem;
+        opacity: 0.95;
+    }
+
+    .ingredients-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .ingredient-item {
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        border-radius: var(--border-radius);
+        background: var(--background);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .ingredient-item.in-pantry {
+        background: #e8f5e9;
+        border-left: 4px solid #4caf50;
+    }
+
+    .ingredient-item.missing {
+        background: #ffebee;
+        border-left: 4px solid #f44336;
+    }
+
+    .ingredient-icon {
+        font-size: 1.2rem;
+    }
+
+    .ingredient-text {
+        flex: 1;
+    }
+
+    .ingredient-measure {
+        font-weight: 600;
+        color: var(--text-color);
+    }
+
+    .ingredient-name {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .recipe-main h2 {
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+        color: var(--text-color);
+        border-bottom: 2px solid var(--primary-color);
+        padding-bottom: 0.5rem;
+    }
+
+    .instructions-text {
+        line-height: 1.8;
+        color: var(--text-color);
+        white-space: pre-wrap;
+        font-size: 1.05rem;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-bottom: 2rem;
+        padding: 0.75rem 1.5rem;
+        background: var(--secondary-color);
+        color: var(--white);
+        text-decoration: none;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .back-link:hover {
+        background: #151521;
+        transform: translateX(-4px);
+    }
+
+    @media (max-width: 968px) {
+        .recipe-body {
+            grid-template-columns: 1fr;
+        }
+
+        .recipe-hero {
+            height: 300px;
+        }
+
+        .recipe-hero-overlay h1 {
+            font-size: 2rem;
+        }
+
+        .recipe-actions {
+            flex-direction: column;
+        }
+
+        .recipe-detail-container {
+            padding: 0 1rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .recipe-hero {
+            height: 250px;
+        }
+
+        .recipe-hero-overlay h1 {
+            font-size: 1.5rem;
+        }
+
+        .match-percentage {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="recipe-detail-container">
+    <a href="{% url 'browse_external_recipes' %}" class="back-link">
+        ← Back to Browse
+    </a>
+
+    <div class="recipe-header">
+        <div class="recipe-hero">
+            <img src="{{ recipe.strMealThumb }}" alt="{{ recipe.strMeal }}">
+            <div class="recipe-hero-overlay">
+                <h1>{{ recipe.strMeal }}</h1>
+                <div class="recipe-meta-tags">
+                    {% if recipe.strCategory %}
+                    <span class="meta-tag">📂 {{ recipe.strCategory }}</span>
+                    {% endif %}
+                    {% if recipe.strArea %}
+                    <span class="meta-tag">🌍 {{ recipe.strArea }}</span>
+                    {% endif %}
+                    {% if recipe.strTags %}
+                    <span class="meta-tag">🏷️ {{ recipe.strTags }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="recipe-actions">
+            <form method="post" action="{% url 'save_external_recipe' recipe.idMeal %}">
+                {% csrf_token %}
+                <button type="submit">💾 Save to My Recipes</button>
+            </form>
+            <a href="{% url 'search_recipes_by_pantry' %}">
+                🥘 Find More from Pantry
+            </a>
+        </div>
+    </div>
+
+    <div class="recipe-body">
+        <aside class="recipe-sidebar">
+            <!-- Pantry Match Indicator -->
+            <div class="sidebar-section">
+                <h3>🎯 Pantry Match</h3>
+                <div class="match-indicator {% if match_percentage >= 70 %}{% elif match_percentage >= 40 %}partial{% else %}low{% endif %}">
+                    <div class="match-percentage">{{ match_percentage }}%</div>
+                    <div class="match-text">
+                        You have {{ matching_count }} of {{ total_count }} ingredients
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ingredients List -->
+            <div class="sidebar-section">
+                <h3>📋 Ingredients ({{ total_count }})</h3>
+                <ul class="ingredients-list">
+                    {% for ingredient in ingredients %}
+                    <li class="ingredient-item {% if ingredient.in_pantry %}in-pantry{% else %}missing{% endif %}">
+                        <span class="ingredient-icon">
+                            {% if ingredient.in_pantry %}✓{% else %}✕{% endif %}
+                        </span>
+                        <div class="ingredient-text">
+                            <div class="ingredient-measure">{{ ingredient.measure }}</div>
+                            <div class="ingredient-name">{{ ingredient.name }}</div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </aside>
+
+        <main class="recipe-main">
+            <h2>👨‍🍳 Instructions</h2>
+            <div class="instructions-text">{{ recipe.strInstructions }}</div>
+
+            {% if recipe.strYoutube %}
+            <div style="margin-top: 2rem;">
+                <h3 style="margin-bottom: 1rem;">📺 Video Tutorial</h3>
+                <a href="{{ recipe.strYoutube }}" target="_blank" class="btn" style="max-width: 250px;">
+                    Watch on YouTube
+                </a>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

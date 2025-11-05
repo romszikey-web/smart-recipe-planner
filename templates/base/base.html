@@ -150,6 +150,16 @@
                             </ul>
                         </li>
                         
+                        <li class="dropdown">
+                            <a href="#" class="dropdown-toggle">
+                                <i class="fas fa-globe"></i> Discover
+                            </a>
+                            <ul class="dropdown-menu-nav">
+                                <li><a href="{% url 'browse_external_recipes' %}"><i class="fas fa-search"></i> Browse Recipes</a></li>
+                                <li><a href="{% url 'search_recipes_by_pantry' %}"><i class="fas fa-utensils"></i> Recipes from Pantry</a></li>
+                            </ul>
+                        </li>
+                        
                         <li><a href="{% url 'my_recipes' %}"><i class="fas fa-heart"></i> My Recipes</a></li>
                         <li><a href="{% url 'recipe_create' %}"><i class="fas fa-plus-circle"></i> Add Recipe</a></li>
                         <li><a href="{% url 'profile' %}"><i class="fas fa-user"></i> Profile</a></li>
